@@ -4,9 +4,9 @@ Python のテストには [pytest](https://docs.pytest.org/) を使います。
 
 ## 1. 基本
 
-- ロジックを追加・変更したら、テストも追加・変更する。
-- テストがすべて通る状態でコミットする。
-- テストは外部環境（Azure、ネットワーク、本物の秘密情報）に依存させない。Azure SDK の呼び出しは偽物に差し替える（テストの結果が環境に左右されないようにするため）。
+- 【必須】ロジックを追加・変更したら、テストも追加・変更する。
+- 【必須】テストがすべて通る状態でコミットする。
+- 【必須】テストは外部環境（Azure、ネットワーク、本物の秘密情報）に依存させない。Azure SDK の呼び出しは偽物に差し替える（テストの結果が環境に左右されないようにするため）。
 
 ## 2. 配置と命名
 
@@ -22,9 +22,9 @@ tests/
     └── test_azure_client.py
 ```
 
-- テストは `tests/` に置き、`src/` の構成に合わせる。
-- ファイル名は `test_<対象モジュール>.py`、関数名は `test_` で始める。
-- 関数名は `test_<対象>_<条件>_<期待する結果>` にし、何を確認するテストか名前でわかるようにする。
+- 【必須】テストは `tests/` に置き、`src/` の構成に合わせる。
+- 【必須】ファイル名は `test_<対象モジュール>.py`、関数名は `test_` で始める。
+- 【推奨】関数名は `test_<対象>_<条件>_<期待する結果>` にし、何を確認するテストか名前でわかるようにする。
 
   ```python
   def test_find_stop_targets_excluded_vm_is_not_returned() -> None: ...
@@ -32,8 +32,8 @@ tests/
 
 ## 3. テストの書き方
 
-- 1 つのテストでは 1 つのことだけを確認する。
-- 準備（Arrange）・実行（Act）・確認（Assert）の 3 段落に分ける。
+- 【必須】1 つのテストでは 1 つのことだけを確認する。
+- 【推奨】準備（Arrange）・実行（Act）・確認（Assert）の 3 段落に分ける。
 
 ```python
 def test_find_stop_targets_excluded_vm_is_not_returned() -> None:
@@ -47,8 +47,8 @@ def test_find_stop_targets_excluded_vm_is_not_returned() -> None:
     assert targets == [VmTarget("sub", "rg", "vm-web-01")]
 ```
 
-- 確認には素の `assert` を使う（pytest が失敗時に詳しく表示する）。
-- 入力だけが違うテストは `@pytest.mark.parametrize` でまとめる。
+- 【必須】確認には素の `assert` を使う（pytest が失敗時に詳しく表示する）。
+- 【推奨】入力だけが違うテストは `@pytest.mark.parametrize` でまとめる。
 
 ```python
 @pytest.mark.parametrize(
@@ -62,7 +62,7 @@ def test_normalize_resource_name(raw: str, expected: str) -> None:
     assert normalize_resource_name(raw) == expected
 ```
 
-- 例外は `pytest.raises` で確認し、`match` でメッセージも確認する。
+- 【推奨】例外は `pytest.raises` で確認し、`match` でメッセージも確認する。
 
 ```python
 def test_load_config_missing_key_raises_config_error(tmp_path: Path) -> None:
@@ -75,9 +75,9 @@ def test_load_config_missing_key_raises_config_error(tmp_path: Path) -> None:
 
 ## 4. fixture と差し替え
 
-- 複数のテストで使う準備は fixture にし、共通のものは `conftest.py` に置く。
-- 一時ファイルは `tmp_path`、環境変数は `monkeypatch.setenv` を使う。実際の環境を書き換えない。
-- Azure SDK のクライアントは引数で受け取る設計にし、テストでは偽物を渡す。
+- 【推奨】複数のテストで使う準備は fixture にし、共通のものは `conftest.py` に置く。
+- 【推奨】一時ファイルは `tmp_path`、環境変数は `monkeypatch.setenv` を使う。実際の環境を書き換えない。
+- 【推奨】Azure SDK のクライアントは引数で受け取る設計にし、テストでは偽物を渡す。
 
 ```python
 def stop_targets(client: ComputeClientProtocol, targets: list[VmTarget]) -> int:
